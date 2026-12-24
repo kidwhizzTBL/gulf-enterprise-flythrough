@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Workday Gulf fly-through</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Interactive 3D view of how the Workday platform could fit a Gulf group, today to 2030. Independent view.">
+<meta property="og:title" content="Workday in the Gulf, end to end">
+<meta property="og:description" content="An independent 3D enterprise architecture view, from today to 2030.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07171c);--ink:light-dark(#0e2027,#eff8f8);--soft:light-dark(#4d6067,#a9c2c7);--glass:light-dark(rgba(255,255,255,.95),rgba(14,38,46,.95));--line:light-dark(#d5e1e2,#234550);--field:light-dark(#0d3f4f,#135467);--hot:light-dark(#c8432b,#ff8a6b);--wash:light-dark(#ebf4f3,#0f2b34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p,ul,ol{margin:0}h1,h2,h3{line-height:1.1;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgba(10,50,60,.13)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/212px minmax(0,1fr) 400px;gap:12px;padding:14px;pointer-events:none}
+#app>*{pointer-events:auto}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+header{grid-column:1/-1;display:flex;gap:16px;align-items:center;justify-content:space-between}
+#app>header{pointer-events:none}#app>header>*{pointer-events:auto}
+#app>header::before{content:'';position:fixed;z-index:-1;inset:0 0 auto;height:96px;background:linear-gradient(var(--bg) 45%,transparent);pointer-events:none}
+header h1{font-size:23px;font-weight:800}header p{font-size:13px;color:var(--soft)}
+.tools{display:flex;flex:none;gap:8px;position:relative}
+.tools input{width:200px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--glass);padding:0 16px;font-size:16px}
+.pill{border-radius:22px;padding:0 18px;font-weight:650;background:var(--glass);border:1px solid var(--line);white-space:nowrap}
+.pill.on{background:var(--field);color:#fff;border-color:transparent}
+#hits{position:absolute;top:50px;left:0;width:290px;padding:6px;z-index:5;max-height:320px;overflow:auto}
+#hits button{display:block;width:100%;text-align:left;padding:6px 12px;border-radius:12px}#hits button:hover{background:var(--wash)}
+#hits small{color:var(--soft);display:block;font-size:13px}
+#rail{grid-row:2/4;align-self:center;padding:8px;max-height:100%;overflow:auto}
+#rail button{display:flex;gap:10px;align-items:center;width:100%;min-height:42px;text-align:left;padding:3px 10px;border-radius:12px;font-weight:600;font-size:15px;line-height:1.15}
+#rail i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}
+#rail small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+#rail button[aria-current=true]{background:var(--field);color:#fff}#rail button[aria-current=true] small{color:#c4e2e6}
+#rail button:not([aria-current=true]):hover{background:var(--wash)}
+#panel{grid-column:3;grid-row:2/4;overflow:auto;padding:22px;overscroll-behavior:contain}
+#panel h2{font-size:27px;font-weight:800;margin:4px 0 10px}
+#panel h3{font-size:16px;font-weight:750;margin:20px 0 6px}
+#panel p+p{margin-top:9px}.kick{font-size:14px;color:var(--soft);font-weight:600}
+.tf{display:grid;gap:8px;margin-top:14px}.tf>div{border-radius:14px;padding:12px 14px;background:var(--wash)}
+.tf b{display:block;font-size:14px}.tf>div:last-child{background:var(--field);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid var(--line);border-radius:12px;padding:4px 11px;font-size:14.5px;font-weight:600;text-align:left;line-height:1.2}
+.chips button:hover{border-color:var(--hot)}
+.ev{display:inline-block;border-radius:9px;padding:3px 10px;font-size:13.5px;font-weight:650;background:var(--wash);border:1px solid var(--line)}
+#panel ul{padding-left:18px}#panel li{margin:6px 0}
+.big{font-size:21px;font-weight:700;line-height:1.28}
+.steps{list-style:none;padding:0!important}.steps button{width:100%;text-align:left;padding:9px 12px;border-radius:13px;display:block;line-height:1.35}
+.steps button b{display:block}.steps button[aria-current=true]{background:var(--field);color:#fff}
+.steps small{font-size:14px;opacity:.85;display:none}.steps [aria-current=true] small{display:block;margin-top:4px}
+#dock{grid-column:2;grid-row:3;justify-self:center;padding:9px;display:flex;gap:10px;align-items:center;max-width:100%}
+#dock .ctl{display:flex;gap:4px}
+#play{background:var(--hot);color:light-dark(#fff,#2a0b0a);border-radius:14px;padding:0 16px;font-weight:750;white-space:nowrap}
+.sq{width:44px;border-radius:14px;font-size:19px}.sq:hover{background:var(--wash)}
+#stages{display:flex;gap:3px;background:var(--wash);border-radius:15px;padding:3px}
+#stages button{border-radius:12px;padding:2px 13px;font-weight:700;font-size:15px;line-height:1.12;white-space:nowrap}
+#stages small{display:block;font-size:13px;font-weight:500}
+#stages button[aria-pressed=true]{background:var(--field);color:#fff}
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--hot);width:0}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:var(--soft)}
+@media(max-height:900px) and (min-width:901px){#rail small{display:none}#rail button{min-height:36px}}
+@media(max-width:1180px){#app{grid-template-columns:176px minmax(0,1fr) 340px}#stages button{padding:2px 9px}#dock{flex-wrap:wrap;justify-content:center}}
+@media(max-width:900px){
+#app{grid-template:auto auto minmax(0,1fr) auto minmax(0,42%)/minmax(0,1fr);gap:7px;padding:10px}
+header p,.tools input{display:none}#app>header::before{content:'';position:fixed;z-index:-1;inset:0 0 auto;height:96px;background:linear-gradient(var(--bg) 45%,transparent);pointer-events:none}
+header h1{font-size:18px}.tools .pill{padding:0 13px}
+#rail{grid-area:2/1;display:flex;overflow-x:auto;padding:4px;border-radius:16px;align-self:start}#rail button{width:auto;flex:none;white-space:nowrap}#rail small{display:none}
+#dock{grid-area:4/1;gap:6px;padding:6px;flex-wrap:nowrap}#panel{grid-area:5/1;padding:16px}#panel h2{font-size:23px}
+#play{padding:0 12px}#stages button{padding:2px 7px;font-size:14px}#stages small{font-size:13px}}
+@media(max-width:480px){#dock{width:100%;flex-wrap:wrap;justify-content:center}#stages{width:100%}#stages button{flex:1}}
+</style>
+<canvas id="gl" aria-label="3D model of the enterprise: seven terraces from strategy down to countries. Every item is also listed in the panel."></canvas>
+<div id="wait"><p class="big">Building the enterprise</p><p>Seven terraces, one platform decision</p></div>
+<div id="bar"></div>
+<div id="app">
+<header><div><h1>Workday in the Gulf, end to end</h1><p>Independent view from public evidence, 24 December 2026. The customer is invented. Not produced or endorsed by Workday.</p></div>
+<div class="tools"><input id="find" type="search" placeholder="Find a component" aria-label="Find a component" autocomplete="off"><div id="hits" class="glass" hidden></div><button class="pill" id="toBrief">Read the briefing</button></div></header>
+<nav id="rail" class="glass" aria-label="Stops"></nav>
+<aside id="panel" class="glass" aria-live="polite" tabindex="-1"></aside>
+<div id="dock" class="glass"><div class="ctl"><button class="sq" id="prev" aria-label="Previous stop">‹</button><button id="play">Start the flight</button><button class="sq" id="next" aria-label="Next stop">›</button></div><div id="stages" role="group" aria-label="Move through time"></div></div>
+</div>
+<style>
+#brief{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:10;scroll-behavior:smooth}
+#brief section,#brief .top{padding:clamp(30px,5vw,64px) max(5vw,16px)}
+#brief section>*,#brief .top>*{max-width:1180px;margin-inline:auto}
+#brief .top{background:var(--field);color:#fff}
+#brief .top h2{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.05;margin-block:20px 18px}
+#brief .top p{font-size:19px;max-width:1180px}#brief .top p span{display:block;max-width:68ch}
+#brief h2{font-size:clamp(27px,3.4vw,38px);font-weight:800;margin-bottom:14px}
+#brief h3{font-size:19px;margin-bottom:6px}#brief section>p{margin-bottom:18px}#brief section>p>span{display:block;max-width:70ch}
+#brief .wash{background:var(--wash)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px}.figs b{display:block;font-size:38px;font-weight:800;line-height:1.05;color:var(--hot)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}th{font-weight:750}
+.cap td:not(:first-child),.cap th:not(:first-child){text-align:center;padding-inline:6px}
+.dot{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid var(--hot)}.dot.f{background:var(--hot)}.dot.h{background:linear-gradient(90deg,var(--hot) 50%,transparent 50%)}
+.dot.n{border-color:var(--line)}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}.road>div{padding:18px 18px 20px;color:#fff}.road ul{padding-left:17px;font-size:15.5px}.road li{margin:7px 0}
+#brief ol{padding-left:20px}#brief li{margin:7px 0}#src li{overflow-wrap:anywhere;font-size:15px}
+@media(max-width:860px){.road{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td[data-l]::before{content:attr(data-l);display:block;font-weight:700;font-size:14px;color:var(--soft)}}
+</style>
+<main id="brief" hidden></main>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- content ---------- */
+const STG=[['Today','Dec 2026'],['Foundation','2027'],['Adopt','2028'],['Leapfrog','2030']];
+const EV={E:'Public evidence, available now',U:'Early access or planned',B:'Delivered with a partner or another vendor',P:'Illustrative customer, or my proposal'};
+const L=[
+{id:'strategy',n:'Strategy and motivation',ph:'Preliminary and phase A',c:'#0d3f4f',k:'cone',own:'Group CEO, CFO and CHRO, with the architect as adviser',
+ h:'A Gulf group wants AI, but its records do not agree',
+ t:'The customer here is invented: a group in hospitality, healthcare and logistics, with 20,000 people in six countries. Its boards ask for AI while regulators ask for control.',
+ a:'Growth by acquisition, with separate HR, finance and payroll systems in each country.',z:'One trusted record for people, money and agents, with every investment traced to an outcome.'},
+{id:'business',n:'Business architecture',ph:'Phase B',c:'#8a2f5d',k:'person',own:'Business process owners in HR, finance and operations',
+ h:'Eight capabilities the group runs every day',
+ t:'This is where an architecture conversation should start. A CHRO buys faster hiring and a CFO buys a shorter close. Neither buys a platform.',
+ a:'Work moves by email and spreadsheet between HR, finance and local teams.',z:'Each capability has an owner, a measure and a clear split between people and agents.'},
+{id:'ai',n:'Agents and experience',ph:'Phase C, intelligence layer',c:'#c8432b',k:'ico',own:'Chief AI Officer or CIO, with business sponsors',
+ h:'One front door, and every agent on the register',
+ t:'Workday made Sana its new home screen in October 2026 and opened its platform to outside agents. The architectural point is the register: an agent is treated like a worker, with an identity, a role and a leaving date.',
+ a:'Copilots in pockets, bought by different teams and governed by nobody.',z:'A managed agent workforce, with each agent approved, measured and switched off when its job ends.'},
+{id:'apps',n:'Application architecture',ph:'Phase C, applications',c:'#8f5a00',k:'cube',own:'Enterprise applications lead',
+ h:'A clean core that lives beside the incumbent ERP',
+ t:'Most large Gulf groups already run SAP or Oracle somewhere. A credible design says what stays, what moves and in which order.',
+ a:'Several HR systems, a finance ERP that is hard to change and local payroll engines.',z:'Workday holds people, planning and agreed finance domains. Specialist and industry systems stay where they are stronger.'},
+{id:'data',n:'Data architecture',ph:'Phase C, data',c:'#1f6b4a',k:'cyl',own:'Chief Data Officer',
+ h:'Open the record without copying it',
+ t:'Workday Data Cloud reached general availability in October 2026. It lets other platforms and agents use live Workday data with its security intact, so fewer extracts leave the building.',
+ a:'Nightly extracts feed several warehouses, and each one tells a different story.',z:'Shared data products with zero-copy access, in the region each regulator accepts.'},
+{id:'tech',n:'Integration, cloud and security',ph:'Phase D',c:'#3a4fa3',k:'rack',own:'CIO and CISO',
+ h:'Where the hard Gulf questions get asked',
+ t:'Residency, resilience and identity decide deals here. Workday has said it is waiting for AWS infrastructure in the region, so the hosting answer must be confirmed for each customer rather than assumed.',
+ a:'Point-to-point integrations, and identity rules that differ by business unit.',z:'Standard connectors, identity that follows employment, and a tested plan for losing a region.'},
+{id:'places',n:'Countries and people',ph:'Phase D, locations',c:'#39424e',k:'sky',own:'Country managing directors',
+ h:'One design, six sets of rules',
+ t:'META covers the Middle East, Turkey and Africa. The model has to stay global while calendars, wage rules, language and national employment targets stay local.',
+ a:'Each country keeps its own process, supplier and file formats.',z:'A common core with a thin, well-owned local layer for each country.'},
+{id:'control',n:'Trust spine',ph:'Phases G and H, requirements',c:'#5d5148',k:'gate',own:'Architecture board, CISO and data protection officer',
+ h:'Trust is the product, so design it first',
+ t:'One gate sits beside each terrace. If a buyer in a bank or a ministry cannot see how an agent is controlled, nothing above matters.',
+ a:'Policies exist on paper, and checks happen after the fact.',z:'Controls run inside the platform, and the evidence is ready before the auditor asks.'}
+];
+const Nn=(l,id,n,e,s,a,z,k)=>({l,id,n,e,s,a,z,k:k||[]});
+const N=[
+Nn(0,'agenda','Regional AI ambition','E',[3,3,3,3],'Workday tied its Middle East entry in September 2025 to the national digital plans of the UAE and Saudi Arabia.','Ambition turns into a short list of funded outcomes.',['vision','front']),
+Nn(0,'einv','E-invoicing deadline','E',[2,3,3,3],'UAE businesses with revenue of AED 50 million or more go live on 1 January 2027. Smaller firms follow in July and government entities in October.','Compliance is a feature of clean finance data, not a project.',['fin','tax']),
+Nn(0,'nation','National talent goals','E',[2,2,3,4],'Emiratisation and Saudisation make workforce mix a board topic.','Progress is planned, seen early and backed by real career paths.',['talent','plan']),
+Nn(0,'grow','Growth by acquisition','P',[2,2,3,4],'Every deal adds another HR and finance system.','A new company joins the common core in weeks.',['join','fin']),
+Nn(0,'vision','Vision and goal','P',[0,2,3,4],'AI plans sit in separate slide decks.','One trusted record for people, money and agents.',['value','mind']),
+Nn(0,'princ','Architecture principles','P',[0,2,3,3],'Decisions depend on who is in the room.','Eight principles settle most design debates.',['arb']),
+Nn(0,'value','Value case','P',[0,2,3,4],'Savings are claimed at purchase and rarely checked.','Value is measured from a baseline and reviewed each quarter.',['close','join']),
+Nn(0,'mind','AI mindset','P',[1,2,3,4],'Curious staff, nervous managers and no shared rules.','People know what agents do, what they never do and who is accountable.',['front']),
+Nn(1,'join','Hire to productive','P',[1,2,3,4],'Weeks of forms, visas, accounts and uniforms, each with its own owner.','Day one works: contract, access, training and rota are ready.',['hcm','talent']),
+Nn(1,'talent','Skills and mobility','P',[1,2,3,4],'Skills sit in CVs and in managers’ heads.','The group sees its skills and fills roles from within first.',['skills','learn']),
+Nn(1,'plan','Plan people and money','P',[1,2,4,4],'Finance and HR plan in separate spreadsheets.','One plan, reworked when demand or policy changes.',['adapt','decide']),
+Nn(1,'pay','Pay people right','P',[1,2,3,4],'Local engines, manual checks and a tense last week of the month.','Exceptions found before pay day, with wage protection files on time.',['gpay','payag']),
+Nn(1,'close','Close the books','P',[1,1,3,4],'Accruals and reconciliations chased by email.','A continuous close, with accountants on judgement and exceptions.',['fin','accag']),
+Nn(1,'serve','Employee service','P',[1,2,3,4],'Tickets and calls for simple questions.','Simple requests are resolved in the conversation, and people handle the hard ones.',['front','desk']),
+Nn(1,'comply','Comply in each country','P',[1,2,3,4],'Local experts keep the rules in their heads.','Rules are owned, versioned and tested before they change.',['local','audit']),
+Nn(1,'redesign','Redesign the work','U',[0,1,3,4],'Tools are added while the work stays the same.','Jobs are broken into tasks, then shared fairly between people and agents.',['work','mind']),
+Nn(2,'front','Sana as front door','E',[1,3,3,4],'Available now as the Workday home screen. Administrators choose when to switch it on.','One place to ask, decide and act, across HR, finance and IT.',['asor','hcm','m365']),
+Nn(2,'asor','Agent System of Record','E',[0,2,4,4],'Listed as generally available. It registers and observes agents, including those built elsewhere.','The register for every agent in the group, whoever built it.',['iam','idp','tools','recruit','payag','accag','outside']),
+Nn(2,'build','Build your own agents','E',[0,2,3,4],'Custom Agents and Developer Agent are generally available. Workday reports over 10,000 custom apps built since June 2026.','Local needs are met by small governed agents rather than custom code.',['asor','extend']),
+Nn(2,'tools','Agent-ready tools','E',[0,2,3,4],'Generally available. Outside agents can act through tools that carry Workday permissions with them.','One safe way in, using open protocols such as MCP.',['outside','hcm']),
+Nn(2,'work','Work Intelligence','U',[0,1,3,4],'Early access. It maps jobs to tasks and skills.','Workforce plans show which tasks change, and who needs support.',['skills']),
+Nn(2,'recruit','Talent acquisition agent','U',[0,1,3,4],'Early access, with general availability planned for early 2027.','Drafts outreach and shortlists. A recruiter approves.',['join','talent']),
+Nn(2,'payag','Payroll agent','U',[0,1,2,4],'The autopilot goes to early adopters in early 2027.','Finds anomalies before the run. A payroll lead releases it.',['gpay']),
+Nn(2,'accag','Accounting agent','U',[0,1,3,4],'The autopilot goes to early adopters in early 2027.','Prepares accruals and matches. An accountant posts.',['fin']),
+Nn(2,'decide','Decision Intelligence','E',[0,2,3,4],'Available to HCM, Financial Management and Adaptive customers.','Leaders ask a question in plain language and get a governed answer.',['adapt','cloudd']),
+Nn(2,'outside','Agents from elsewhere','B',[1,2,3,4],'Microsoft Copilot, Claude and in-house agents arrive through different doors.','Welcome, once registered, limited and logged.',['iam']),
+Nn(3,'hcm','Workday HCM','E',[1,3,4,4],'The established core product. In this customer, HR still runs on several local systems.','One worker record for the whole group.',['api','cloudd','skills','idp']),
+Nn(3,'fin','Workday Financials','E',[0,1,3,4],'Available now. Workday sees next-generation ERP as a major opportunity in the UAE and Saudi Arabia.','Adopted by domain where it wins, starting with newly acquired companies.',['api','cloudd','tax']),
+Nn(3,'adapt','Adaptive Planning','E',[1,3,4,4],'Can run on its own, which makes it a natural first step.','People and money planned in one model.',['cloudd']),
+Nn(3,'learn','Sana Learn','E',[1,3,3,4],'Can run on its own. Workday names it as a regional opportunity.','Learning in the flow of work, in Arabic and English where supported.',['skills']),
+Nn(3,'gpay','Gulf payroll','B',[1,2,3,4],'Partner-led today through Global Payroll Connect. Workday’s own regional payroll is described as upcoming.','Stable contract with the payroll engine, so the engine can change later.',['api','wps']),
+Nn(3,'extend','Workday Extend','E',[0,2,3,4],'The platform for building apps inside Workday’s guardrails.','Local forms and rules without touching the core.',['hcm']),
+Nn(3,'inc','Incumbent ERP','B',[2,2,3,3],'SAP or Oracle runs finance, supply chain or property systems.','Stays where it is strong, connected by published interfaces.',['api']),
+Nn(3,'desk','IT and service desk','B',[2,2,3,4],'A separate service platform with its own agents.','Hand-offs between HR, IT and finance are invisible to the employee.',['api','asor']),
+Nn(3,'indus','Industry systems','B',[1,2,3,3],'Hotel, clinical and fleet systems that know the real workload.','Rotas and staffing respond to occupancy, patients and routes.',['api','plan']),
+Nn(3,'tax','E-invoicing provider','B',[2,3,3,3],'An accredited provider is mandatory in the UAE. Saudi Arabia runs its own ZATCA scheme.','One invoice service for every ERP in the group.',['api']),
+Nn(4,'cloudd','Workday Data Cloud','E',[0,2,4,4],'Generally available since October 2026, with live access for tools and agents.','The open door to people and finance data, with security kept.',['lake','sem']),
+Nn(4,'lake','Enterprise lakehouse','B',[1,2,3,4],'Already chosen in many groups, on Microsoft, AWS, Snowflake or Databricks.','Reads Workday data in place and blends it with operations.',['prod','region']),
+Nn(4,'skills','Skills data','E',[1,2,3,4],'Scattered across CVs, courses and appraisals.','A living skills picture that guides hiring, moves and learning.',['cloudd']),
+Nn(4,'master','Worker and company master','P',[1,3,3,4],'The same person has three numbers and two job titles.','One identity for each person, company, cost centre and location.',['hcm','fin','idp']),
+Nn(4,'prod','Data products','P',[0,2,3,4],'Reports are rebuilt for each question.','Headcount, cost and skills products with an owner and a quality promise.',['decide']),
+Nn(4,'sem','Business meaning','P',[1,2,3,4],'Headcount means something different in each company.','Agreed definitions that people and agents share.',['prod']),
+Nn(4,'local','Country rule library','P',[1,2,3,4],'Leave, gratuity and wage rules live in documents.','A tested library, with a named owner in each country.',['gpay','extend']),
+Nn(4,'priv','Privacy and consent','P',[1,2,3,4],'UAE and Saudi privacy laws apply, with extra rules in banking, health and government.','Data is classified once, and the controls follow it.',['region','iam']),
+Nn(5,'api','Integration layer','E',[1,2,3,4],'Workday offers its own integration tools and APIs. Most groups also run SAP Integration Suite, MuleSoft or Azure.','Published, reusable interfaces, with a clear rule on which tool does what.',['master','events']),
+Nn(5,'events','Business events','P',[0,1,3,4],'Changes travel overnight in files.','A hire, a move or an exit is announced once and acted on everywhere.',['idp','inc']),
+Nn(5,'region','Hosting region','U',[1,2,3,3],'Workday says it is waiting for local AWS infrastructure. AWS runs a UAE region and says its first Saudi region is on track for December 2026.','Hosting confirmed in writing for each country and data class.',['resil']),
+Nn(5,'m365','Microsoft and Slack','E',[2,3,3,4],'Sana can be used inside Teams, Slack and Microsoft Copilot.','People stay in the tools they already use.',['idp']),
+Nn(5,'idp','Workforce identity','E',[1,2,3,4],'Joiner and leaver events often reach security late.','Access follows employment, from the first day to the last.',['iam','watch']),
+Nn(5,'iam','Agent identity','E',[0,1,3,4],'Workday completed its purchase of C1.ai on 23 November 2026. How deeply it will connect is still to be shown.','Agents get scoped access, human approval and a full log.',['watch']),
+Nn(5,'watch','Security monitoring','B',[1,2,3,4],'Each system keeps its own logs.','One view of what people and agents did.',['audit']),
+Nn(5,'resil','Regional resilience','P',[1,2,3,4],'UAE data centre incidents in 2026 showed the risk of relying on one region.','Tested recovery that respects residency rules.',['region']),
+Nn(6,'uae','United Arab Emirates','E',[2,3,3,4],'Workday announced a Dubai office in September 2025.','The first country live, and the reference for the rest.',['einv','wps']),
+Nn(6,'ksa','Saudi Arabia','U',[1,2,3,4],'Workday plans to enter the market. Regulated companies face stricter limits on moving data abroad.','Local hosting confirmed first, then a phased rollout.',['region','wps']),
+Nn(6,'qat','Qatar and Kuwait','P',[1,1,3,3],'Small teams on local payroll suppliers.','Core HR shared, payroll through a certified partner.',['gpay']),
+Nn(6,'egy','Egypt','P',[1,1,3,3],'A shared service centre with high turnover.','A regional service hub where agents take routine volume.',['serve']),
+Nn(6,'tur','Turkey','P',[1,1,2,3],'Local rules and high inflation make pay changes frequent.','Frequent pay reviews handled in one process.',['gpay']),
+Nn(6,'saf','South Africa','P',[1,2,3,3],'A mature HR market with experienced local partners.','A source of delivery skills for the region.',['partn']),
+Nn(6,'front2','Frontline workers','P',[1,2,3,4],'Most staff have a phone and no company laptop.','Rota, pay and leave on a phone, in the language they read.',['front','serve']),
+Nn(6,'hq','Group head office','P',[2,2,3,4],'Consolidates what the countries send.','Sees the group live and asks better questions.',['decide']),
+Nn(6,'partn','Delivery partners','B',[1,2,3,3],'Regional Workday skills are still being built. Accenture is part of Workday’s forward deployed engineering programme.','A partner-led rollout, with knowledge kept in the customer team.',['uae','ksa']),
+Nn(7,'arb','Architecture board','P',[1,2,3,3],'Meets monthly and reviews late.','Publishes patterns, so most teams need no meeting.',['agate']),
+Nn(7,'agate','Agent approval','P',[0,2,3,4],'Nobody can say how many agents are running.','Three risk tiers, a named owner and a leaving date for each agent.',['passp']),
+Nn(7,'passp','Agent Passport','U',[0,1,3,4],'Early access. It gives a signed record of what an agent was tested for.','No passport, no production.',['dpo']),
+Nn(7,'dpo','Data protection','P',[1,2,3,3],'Residency is argued deal by deal.','A clear map of which data may go where.',['cont']),
+Nn(7,'cont','Contract and exit','P',[1,2,3,3],'Exit terms are found after signing.','Usage limits, data return and price protection agreed at the start.',['audit']),
+Nn(7,'audit','Audit evidence','P',[1,2,3,4],'Evidence is collected in the weeks before an audit.','Any decision by a person or an agent can be explained on request.',[]),
+Nn(7,'wps','Statutory files','B',[1,2,3,3],'Wage protection and social insurance files are produced locally.','Produced by the payroll engine and checked before submission.',['audit'])
+];
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const T=[
+{id:'t-hire',n:'A nurse joins in Riyadh',w:'Hire to productive',s:[
+['nation','A ward needs forty nurses','The request waits for a budget email.','Demand, budget and national hiring goals are seen together.'],
+['adapt','The plan is checked','Finance and HR compare spreadsheets.','The cost is modelled and approved in one place.'],
+['recruit','An agent builds a shortlist','Recruiters read every CV.','Matches skills and licences, and shows its reasons.'],
+['join','A manager chooses','Interviews arranged by hand.','People interview and people decide.'],
+['hcm','She becomes a worker record','Entered in three systems.','Entered once.'],
+['idp','Access is granted','Accounts arrive in the second week.','The right access on day one, based on her role.'],
+['learn','She learns the ward','A classroom next month.','Short lessons that fit her licence and her language.'],
+['front2','She works her first shift','Paper rota and a phone call.','Rota, pay and leave on her phone.']]},
+{id:'t-pay',n:'Pay day in six countries',w:'Time to pay',s:[
+['hcm','Changes are captured','Late emails about joiners and leavers.','Hours, moves and exits already sit in the record.'],
+['local','Local rules apply','Known by two people in each country.','Taken from a tested library.'],
+['payag','An agent hunts for errors','Found by employees after pay day.','Unusual changes are flagged before the run.'],
+['gpay','The engine calculates','A different supplier in each country.','A partner or native engine behind one standard contract.'],
+['pay','A payroll lead approves','Signs a long report.','Reviews the exceptions and releases.'],
+['wps','Statutory files are sent','Built by hand under time pressure.','Generated, checked and logged.'],
+['audit','The evidence is kept','Collected later.','Stored as the work happens.']]},
+{id:'t-close',n:'Closing the month',w:'Record to report',s:[
+['inc','Transactions arrive','From several ERPs, on different days.','Through published interfaces as they happen.'],
+['master','Companies and cost centres match','Mapped in a spreadsheet.','One master shared by every system.'],
+['accag','An agent prepares accruals','Chased by email.','Drafted with the supporting evidence.'],
+['close','An accountant decides','Works late on matching.','Spends the time on judgement.'],
+['tax','Invoices meet the rules','A separate project in each country.','One service for the UAE and Saudi schemes.'],
+['cloudd','Data is shared without copying','Another nightly extract.','The lakehouse reads live, secured data.'],
+['decide','The CFO asks why','Waits three days for a slide.','Asks in plain language and sees the sources.']]},
+{id:'t-agent',n:'An outside agent asks for access',w:'Request to retirement',s:[
+['outside','A business unit brings an agent','It is already running, unannounced.','It arrives with an owner and a purpose.'],
+['agate','Risk is set','No agreed test.','Three tiers, with clear rules for each.'],
+['passp','Its tests are signed','A vendor slide.','A record of what was tested, by whom and to what standard.'],
+['asor','It joins the register','Nobody keeps a list.','Listed beside every other agent.'],
+['iam','Access is limited','Uses a shared service account.','Only the data and actions it needs, for as long as it needs them.'],
+['tools','It does the work','Copies data out to act on it.','Acts through tools that carry the permissions.'],
+['watch','It is watched','Logs in five places.','Unusual behaviour pauses the agent.'],
+['audit','It retires','Left running.','Access ends the day the job ends.']]},
+{id:'t-shift',n:'A business model changes',w:'Plan to workforce',s:[
+['grow','The group buys a clinic chain','Two years of parallel systems.','A standard path into the common core.'],
+['decide','Leaders test options','A consultant’s spreadsheet.','People, cost and capacity compared in one view.'],
+['work','Jobs are broken into tasks','Not done.','Shows what changes, and what should stay human.'],
+['skills','Skills are matched','Asked for by email.','Gaps and strengths are visible across companies.'],
+['talent','People move first','Vacancies go outside.','Internal candidates see the new roles early.'],
+['value','The result is counted','Forgotten after the announcement.','Compared with the case that was approved.']]}
+];
+const CAP=['HR and finance on one core','Native Gulf payroll','Live cloud in UAE and KSA','Agents in production','Governs outside agents','Open, zero-copy data'];
+const C=[
+{n:'SAP',f:'The regional incumbent',v:[1,2,0,2,1,2],adv:'Deep finance and supply chain presence, a documented Saudi payroll schema with GOSI, over 200 agents announced at Sapphire 2026 and zero-copy sharing with Microsoft Fabric. HR and finance remain separate products.',ans:'Do not ask for a rip and replace. Win on people, planning and agent governance, then earn finance by domain.'},
+{n:'Oracle',f:'The strongest local case',v:[2,2,2,2,1,1],adv:'HR and finance on one platform, native payroll listed for all six Gulf states, and live regions in Dubai, Abu Dhabi, Jeddah and Riyadh. e& and First Abu Dhabi Bank run its cloud HR.',ans:'Respect it. The contest is experience, openness and control of agents from any vendor, not a feature count.'},
+{n:'Microsoft',f:'The daily workspace',v:[0,0,1,2,2,2],adv:'Copilot already sits on many desktops, the UAE cloud is live, and Agent 365 aims to manage agents across the company.',ans:'Partner. Copilot can be the voice while Workday holds the record, the rules and the permissions.'},
+{n:'ServiceNow',f:'The workflow layer',v:[0,0,0,0,2,0],adv:'Its Agent Control Tower wants the same role as Workday’s agent register, and it often owns the service desk.',ans:'Agree which register leads. Workday’s claim is strongest where an agent touches people, pay or money.'},
+{n:'Gulf HR specialists',f:'Bayzat, ZenHR and others',v:[0,2,0,0,0,0],adv:'Wage protection, social insurance and Arabic are built in, with fast setup and lower cost for mid-size firms.',ans:'They set the bar for local fit. Use certified payroll partners and never dismiss the requirement.'},
+{n:'Build it yourself',f:'Cloud and open models',v:[0,0,2,1,0,2],adv:'Local clouds and models make it tempting to build agents over a lakehouse, with full control of data.',ans:'Encourage it for unique work. Point out who will maintain payroll rules, approvals and audit in year three.'},
+{n:'Workday',f:'The challenger',me:1,sv:[[2,1,0,2,2,2],[2,1,1,2,2,2],[2,1,2,2,2,2],[2,2,2,2,2,2]],v:[2,1,0,2,2,2],adv:'HR and finance on one core, 17 agents on the market, a register for agents from any vendor and open data access. The two gaps are local: payroll is partner-led and regional hosting is still pending.',ans:'Say the gaps first, show the workaround and get dates in writing. Later years here show what would need to be true, not a Workday commitment.'}
+];
+const BETS=[
+['Govern agents before multiplying them','Put every agent on one register from the first month, including Copilot and in-house builds.'],
+['Leave data where it lives','Use zero-copy access in place of another nightly extract. It is cheaper, safer and easier to defend on residency.'],
+['Say the local gaps out loud','Bring payroll and hosting to the first meeting. Put a standard contract around the payroll engine so it can change later.'],
+['Land where Workday can stand alone','Start with planning or learning beside the current ERP. Prove value, then earn the core.'],
+['Redesign the work, not the screen','Decide task by task what people keep. Agents added to a poor process only make it faster.']];
+const VISION='One trusted record for every person, every dirham and every agent, so a Gulf group can change direction without rebuilding its systems.';
+const GOAL='By 2030, run HR, finance and planning as one governed service in every country, with agents on the routine work and a named person accountable for every decision about people, pay or money.';
+const HAB=[
+['Name the decision first','Start with who decides what, then look for a tool.'],
+['Treat agents like staff','Each has a manager, a role, limits and a leaving date.'],
+['Agent drafts, human signs','Hiring, pay and postings always carry a person’s name.'],
+['Ask in your language','Arabic, English or Urdu, people should not need training to ask.'],
+['Show the source','No answer is used without seeing where it came from.'],
+['Stop what fails','Ending a weak agent early is a good result.']];
+const ROLES=[
+['Recruiter','From sorting CVs to advising managers'],['Payroll lead','From checking every line to resolving exceptions'],['Accountant','From matching to judgement'],['Line manager','From chasing HR to acting in one conversation'],['Architect','From guarding diagrams to publishing patterns people reuse']];
+const ROAD=[
+{t:'Today',y:'Dec 2026',c:'#5d5148',i:['Several HR, finance and payroll systems','Copilots without a register','Data moved in nightly files'],x:'Gate: agree the baseline, the value case and the residency map.'},
+{t:'Foundation',y:'2027',c:'#8a2f5d',i:['Planning or learning live beside the ERP','Core HR live in the UAE','Worker and company master cleaned','Agent register and three risk tiers','Payroll partner contract standardised'],x:'Gate: one headcount number that HR and finance both sign.'},
+{t:'Adopt',y:'2028',c:'#3a4fa3',i:['Saudi Arabia live once hosting is confirmed','Zero-copy data to the lakehouse','Recruiting and accounting agents in use','Finance adopted for acquired companies','Work redesign in two functions'],x:'Gate: value proven against the 2026 baseline.'},
+{t:'Leapfrog',y:'2030',c:'#c8432b',i:['Agents in every value stream, all registered','Common core in six countries','Payroll engine chosen on merit, native or partner','Acquired companies join in weeks'],x:'Outcome: the group plans, pays and closes as one company.'}];
+const KPI=[
+['Time from accepted offer to productive','To be measured','Halved'],['Payroll errors found after pay day','To be measured','Down by 80%'],['Days to close','To be measured','Three working days'],['Agents with an owner, a limit and an end date','To be measured','100%'],['Interfaces that are managed, not files','To be measured','90%'],['Employees using the front door each month','To be measured','80%']];
+const PRIN=[['One record, many experiences','People can work anywhere, but the record has one home.'],['Configure, then extend, then integrate','Custom code is the last choice.'],['Residency before features','Know where the data may live before showing a demo.'],['Agents have identities','No shared accounts and no anonymous automation.'],['Copy by exception','Data stays in place unless there is a written reason.'],['Local rules have owners','Each country names the person who keeps them right.'],['Coexist with respect','Systems stay where they are stronger.'],['Exit is designed in','Data return and usage limits are agreed at the start.']];
+const D100=[['Days 1 to 30: learn','Learn the platform hands-on, shadow live deals and map the top META accounts by incumbent, regulator and hosting need.'],['Days 31 to 60: equip','Create a Gulf reference architecture, a residency and payroll answer sheet, and one demo that starts from a business problem.'],['Days 61 to 100: win trust','Run architecture workshops with priority customers, bring regional needs to product teams and publish what was learned.']];
+const RISK=[['Where will our data live?','Confirm the hosting region, support access and AI processing location in writing. AWS had not listed its Saudi region as available when last checked by the sources here.'],['Can you run our payroll?','Today through certified partners. Show the integration, the error handling and who the customer calls at midnight.'],['We already own SAP or Oracle.','Good. Show a coexistence design with clear data ownership and a small first step.'],['Which agent register should we use?','Ask what the agent touches. For people, pay and money, the system of record has the strongest claim.'],['What will agents cost?','Workday sells flex credits, and its commercial chief expects more usage-based pricing. Set budgets, alerts and limits from the start.'],['Is it ready, or is it a roadmap?','Sort every feature into available, early access or planned. This page does, and a demo should too.']];
+const ASK=['When will UAE and Saudi hosting be available to customers, and for which products and AI features?','What is the plan and order for native payroll in the Gulf?','Which industries and countries lead the META plan for 2027?','How does the team decide between leading with HCM, finance, planning or Sana?','How will C1.ai and the Agent System of Record come together, and when can customers see it?','What does a great first year look like for this architect?'];
+const SRC=[
+['Workday: fiscal 2027 third quarter results','https://investor.workday.com/news-and-events/press-releases/news-details/2026/Workday-Announces-Fiscal-2027-Third-Quarter-Financial-Results/default.aspx'],
+['Motley Fool: third quarter earnings call transcript','https://www.fool.com/earnings/call-transcripts/2026/11/24/workday-wday-q3-2027-earnings-call-transcript/'],
+['Workday: Rising 2026 product announcements','https://blog.workday.com/en-us/rising-product-announcements.html'],
+['Alacrity: what shipped and what waits until 2027','https://www.alacrity-solutions.com/post/rising-2026-decoded-what-shipped-what-s-in-early-access-and-what-waits-until-2027'],
+['UC Today: Workday Rising verdict','https://uctoday.com/workday-rising-verdict-the-latest-promises-tested'],
+['Workday: C1.ai acquisition completed','https://newsroom.workday.com/2026-11-23-Workday-Completes-Acquisition-of-C1-ai'],
+['CIO: C1.ai and Sana in third-party tools','https://www.cio.com/article/4235640/workday-expands-ai-ambitions-with-c1-ai-identity-platform-acquisition.html'],
+['Josh Bersin: the reinvention of Workday','https://joshbersin.com/2026/04/the-reinvention-of-workday-from-system-of-record-to-platform-of-agents/'],
+['Workday: Middle East entry and Dubai office','https://en-gb.newsroom.workday.com/2025-09-30-Workday-to-Bring-Its-Enterprise-AI-Platform-for-People-Finance-to-the-Middle-East,-Opening-New-Office-in-Dubai'],
+['Fast Company Middle East: Gulf plans, hosting, payroll and pricing','https://fastcompanyme.com/technology/the-ai-revolution-has-a-business-model-problem-workday-thinks-it-knows-the-answer/'],
+['Altivate, an SAP partner: Gulf payroll comparison','https://www.altivate.com/blog/how-sap-successfactors-outpaces-the-competition-winning-against-workday-and-oracle-in-2025/'],
+['RapidData, a competing vendor: Gulf HR software and Oracle payroll','https://www.rapiddata.com/best/hr-software-gcc'],
+['Gulf Certifications: HR systems in the Gulf','https://www.gulfcertifications.com/blog/hris-hcm-systems-gulf-companies'],
+['Oracle: e& and Fusion HCM in the UAE','https://www.oracle.com/middleeast/news/announcement/etisalatand-drives-ai-with-oracle-2026-02-12/'],
+['OVI: First Abu Dhabi Bank and Oracle HCM','https://ovi-me.com/blog/fab-oracle-fusion-cloud-hcm-ai-native-hr-stack-uae-2026'],
+['Oracle, a competitor: SAP HR and finance as separate products','https://www.oracle.com/corporate/compare/successfactors/'],
+['Digital Applied: SAP agents at Sapphire 2026','https://www.digitalapplied.com/blog/sap-autonomous-enterprise-200-agents-sapphire'],
+['Savic: SAP and Microsoft at Sapphire 2026','https://www.savictech.com/insights/sap-microsoft-sapphire-2026-a2a-joule-copilot-fabric-azure-rise/'],
+['Infraswift: Gulf cloud region tracker','https://infraswift.com/insights/gcc-cloud-regions-data-residency-tracker'],
+['Saudi Press Agency: AWS region due December 2026','https://www.spa.gov.sa/en/N2665748'],
+['Mantiqi: resilience after the UAE incidents','https://mantiqi.com/blog/multi-region-cloud-deployment-uae-data-center-2026'],
+['Shuraa: UAE e-invoicing dates','https://www.shuraa.com/e-invoicing-uae/'],
+['ClearTax: UAE e-invoicing for government entities','https://www.cleartax.com/ae/e-invoicing-uae']];
+
+/* ---------- geometry ---------- */
+const DY=-3.6,DZ=8.6,TW=4.3,TD=2.9;
+const rows=[[4,4],[4,4],[5,5],[5,5],[4,4],[4,4],[5,4]];
+L.forEach((l,i)=>{l.gy=i*DY;l.gz=i*DZ;const ns=l.ns=N.filter(n=>n.l===i);
+ if(i<7)ns.forEach((n,j)=>{const r=j<rows[i][0]?0:1,c=r?j-rows[i][0]:j,m=rows[i][r];n.p=[(c-(m-1)/2)*(TW+.75),l.gy,l.gz+(r?1.75:-1.75)]});
+ else ns.forEach((n,j)=>n.p=[18.4,j*DY,j*DZ])});
+const CX=-39,CY=-14,CZ=16,UX=43,UY=-12,UZ=16,RX=43,RY=-24,RZ=52;
+
+const V=(x,y,z,th,ph,r)=>({x,y,z,th,ph,r});
+const wide=()=>innerWidth>900;
+const fit=(w,h,wm=w)=>{const p=$('#panel').getBoundingClientRect(),d=$('#dock').getBoundingClientRect(),k=.689,W=wide()?p.left-$('#rail').getBoundingClientRect().right:innerWidth,H=d.top-(wide()?70:115);return Math.min(180,Math.max((wide()?w:wm)*innerHeight/(k*W),h*innerHeight/(k*H)))};
+const S=[
+{id:'overview',n:'The whole picture',c:'#0e2027',sub:'Start here',v:()=>V(2,-12,25,-.32,.93,fit(42,57))},
+...L.map((l,i)=>({id:l.id,n:l.n,c:l.c,sub:l.ph,layer:i,morph:1,v:()=>i<7?V(0,l.gy+.4,l.gz,-.2,.78,fit(31,9,19)):V(17,-10,24,.75,1,fit(30,40,20))})),
+{id:'rivals',n:'Rivals and partners',c:'#0d3f4f',sub:'Who shows what, in public',morph:1,v:()=>V(CX,CY+4.5,CZ,.05,1.25,fit(37,11,24))},
+{id:'leapfrog',n:'Vision and leapfrog',c:'#c8432b',sub:'Target architecture',stage:3,v:()=>V(2,-11,24,.42,.98,fit(42,57))},
+{id:'culture',n:'AI mindset',c:'#1f6b4a',sub:'People and habits',v:()=>V(UX,UY+.5,UZ,.25,.82,fit(23,17))},
+{id:'roadmap',n:'Roadmap',c:'#3a4fa3',sub:'Phases E and F',morph:1,v:()=>V(RX,RY+2.5,RZ,-.5,1.2,fit(33,11,22))}];
+
+/* ---------- panel ---------- */
+const chips=a=>`<div class="chips">${a.map(n=>`<button data-node="${n.id}">${esc(n.n)}</button>`).join('')}</div>`;
+const threadBtns=()=>`<div class="chips">${T.map((t,i)=>`<button data-thread="${i}">${esc(t.n)}</button>`).join('')}</div>`;
+const li=a=>`<ul>${a.map(([b,t])=>`<li><b>${esc(b)}.</b> ${esc(t)}</li>`).join('')}</ul>`;
+function stopHTML(s){
+ if(s.layer!=null){const l=L[s.layer];return `<p class="kick">TOGAF ${esc(l.ph[0].toLowerCase()+l.ph.slice(1))}</p><h2>${esc(l.h)}</h2><p>${esc(l.t)}</p><div class="tf"><div><b>Today</b>${esc(l.a)}</div><div><b>2030</b>${esc(l.z)}</div></div><h3>Stop at a component</h3>${chips(l.ns)}<h3>Likely owner</h3><p>${esc(l.own)}</p>`}
+if(s.id==='overview')return `<p class="kick">Seven terraces and one trust spine</p><h2>Workday’s gaps in the Gulf are local, not architectural</h2><p>This shows how the Workday platform could fit an invented Gulf group, beside the systems it already owns. Grey, crooked tiles are fragmented. Outlined tiles do not exist yet. Move the time control and the group straightens, connects and comes alive.</p><div class="tf"><div><b>Today</b>Separate HR, finance and payroll by country, with AI arriving from every side.</div><div><b>2030</b>One trusted record, agents on a register, and local rules in a thin layer.</div></div><h3>Ride a journey end to end</h3>${threadBtns()}<h3>Fly it yourself</h3><p>Drag to look, scroll or pinch to zoom, and select any tile. On a keyboard, W A S D moves, Q and E change height, 1 to 4 change the year.</p><h3>How to read the evidence</h3><p>Each tile says whether it is publicly available now, in early access or planned, delivered with someone else, or illustrative.</p>`;
+ if(s.id==='rivals')return `<p class="kick">Six things a Gulf buyer checks</p><h2>Oracle has the strongest local case. Workday’s edge is control of agents</h2><p>Solid blocks have public evidence. Pale blocks are partial, partner-led or planned. Empty blocks mean I found nothing public, not that it is missing.</p>${C.map(c=>`<h3>${esc(c.n)}</h3><p>${esc(c.adv)}</p><p><b>${c.me?'Next':'Approach'}:</b> ${esc(c.ans)}</p>`).join('')}`;
+ if(s.id==='leapfrog')return `<p class="kick">Proposed vision for the customer</p><h2>Do not replace everything. Control what matters</h2><p class="big">${esc(VISION)}</p><h3>Goal</h3><p>${esc(GOAL)}</p><h3>Five leapfrog bets</h3>${li(BETS)}<h3>See it working</h3>${threadBtns()}`;
+ if(s.id==='culture')return `<p class="kick">Six habits, practised every week</p><h2>Agents join the team. People stay in charge</h2><p>The platform is the easier half. Staff will judge AI by whether their own week gets better, so the first agents should remove work people dislike.</p>${li(HAB)}<h3>How roles change</h3>${li(ROLES)}<h3>How it spreads</h3><ul><li>Leaders use the front door themselves, in their own meetings.</li><li>One champion for each country, with protected time.</li><li>Frontline staff test first, on their own phones.</li><li>A clear promise on jobs, privacy and monitoring before the first agent goes live.</li></ul>`;
+ return `<p class="kick">Three transition architectures</p><h2>Land small, prove it, then earn the core</h2><p>Four arches, four states of the group. Years are proposed and depend on hosting and payroll dates.</p>${ROAD.map(r=>`<h3>${r.t}, ${r.y}</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>${esc(r.x)}</b></p>`).join('')}`;
+}
+const WORD=['Does not exist yet','In place but fragmented','Emerging','Live and connected','Live and intelligent'];
+function nodeHTML(n){const l=L[n.l];const inn=N.filter(m=>m.k.includes(n.id)),all=[...new Set([...n.k.map(k=>byId[k]),...inn])];
+ return `<button class="pill" data-stop="${l.id}">‹ ${esc(l.n)}</button><h2 style="margin-top:14px">${esc(n.n)}</h2><span class="ev">${EV[n.e]}</span><div class="tf"><div><b>Today</b>${esc(n.a)}</div><div><b>2030</b>${esc(n.z)}</div></div><h3>State in ${STG[stage][1]}</h3><p id="nst">${WORD[n.s[stage]]}</p><h3>Connected to</h3>${all.length?chips(all):'<p>Deliberately isolated.</p>'}`}
+function threadHTML(t,i){return `<button class="pill" data-stop="overview">‹ The whole picture</button><p class="kick" style="margin-top:14px">${esc(t.w)}</p><h2>${esc(t.n)}</h2><ol class="steps">${t.s.map((s,j)=>`<li><button data-step="${j}" aria-current="${j===i}"><b>${esc(s[1])}</b>${esc(byId[s[0]].n)}<small><b>Today, illustrative:</b> ${esc(s[2])}</small><small><b>2030:</b> ${esc(s[3])}</small></button></li>`).join('')}</ol><h3>Other journeys</h3>${threadBtns()}`}
+
+/* ---------- 3D ---------- */
+let stage=0,cur=0,sel=null,thread=null,step=0,playing=false,t0=0,dur=1,G=null;
+const cam=V(2,-12,25,-.9,.7,150);let from=null,to=null,tw=1,twd=1,drift=0;
+const canvas=$('#gl');
+function build(){
+ const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+ const small=!wide();R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
+ const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(38,1,.5,700);
+ R.shadowMap.enabled=!small;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+ const hemi=new THREE.HemisphereLight(0xffffff,0xd6e2e4,2.3);sc.add(hemi);
+ const sun=new THREE.DirectionalLight(0xfff6ee,2.1);sun.position.set(-34,48,64);sun.target.position.set(0,-12,25);sc.add(sun,sun.target);
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-68,right:68,top:55,bottom:-55,near:1,far:190});sun.shadow.bias=-.0008;sun.shadow.normalBias=.05;
+ const col=h=>new THREE.Color(h),mix=(a,b,t)=>col(a).lerp(col(b),t);
+ const slab=(w,d,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-d/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:6});g.rotateX(-Math.PI/2);return g};
+ const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
+ const F='"Albert Sans",system-ui,sans-serif';
+ const wrap=(x,t,mw)=>{const o=[];let l='';for(const w of t.split(' ')){const n=l?l+' '+w:w;if(x.measureText(n).width>mw&&l){o.push(l);l=w}else l=n}o.push(l);return o};
+ const label=(txt,ink,w,h,fs,al)=>tex(w,h,(x)=>{x.fillStyle=ink;x.textBaseline='alphabetic';x.font='700 '+fs+'px '+F;let ls=wrap(x,txt,w-56);while(ls.some(l=>x.measureText(l).width>w-50)){fs-=4;x.font='700 '+fs+'px '+F;ls=wrap(x,txt,w-56)}
+  const lh=fs*1.06;ls.forEach((l,i)=>{const y=al==='mid'?h/2-(ls.length-1)*lh/2+fs*.35+i*lh:h-30-(ls.length-1-i)*lh;const X=al==='mid'?(w-x.measureText(l).width)/2:28;x.fillText(l,X,y)})});
+ const flat=(w,h,map)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+ const themed=[],pick=[];
+ const isDark=()=>getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0,3).reduce((a,b)=>a+ +b,0)<300;
+ const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:.02,...o});
+ const plat=(w,d,c,x,y,z,txt)=>{const m=new THREE.Mesh(slab(w,d,1.2,.5),mat('#fff'));m.position.set(x,y-1.26,z);m.receiveShadow=m.castShadow=true;sc.add(m);themed.push([m.material,c]);
+  if(txt){const f=new THREE.Mesh(new THREE.BoxGeometry(w-1,1.02,.1),mat(c));f.position.set(x,y-.66,z+d/2+.07);sc.add(f);
+   const t=flat((w-1),1.0,tex(2048,Math.round(2048/(w-1)),(X,W,H)=>{X.fillStyle='#fff';X.textBaseline='middle';X.font='750 '+H*.72+'px '+F;X.fillText(txt[0],22,H*.54);const mw=X.measureText(txt[0]).width;X.font='500 '+H*.55+'px '+F;const a=X.measureText(txt[1]).width;if(mw+a+90<W)X.fillText(txt[1],W-a-22,H*.55)}));t.position.set(x,y-.66,z+d/2+.13);sc.add(t)}return m};
+ L.forEach((l,i)=>{if(i<7)plat(28.4,7.7,l.c,0,l.gy,l.gz,[l.n,l.ph])});
+ // figures
+ const fig=(k,m)=>{const g=new THREE.Group(),a=(ge,x=0,y=0,z=0)=>{const q=new THREE.Mesh(ge,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
+  if(k==='cone'){a(new THREE.ConeGeometry(.42,.95,4),0,.47)}
+  if(k==='person'){a(new THREE.SphereGeometry(.24,18,14),0,.98);a(new THREE.CapsuleGeometry(.29,.32,4,16),0,.44)}
+  if(k==='ico'){a(new THREE.IcosahedronGeometry(.48,0),0,.62)}
+  if(k==='cube'){a(new THREE.BoxGeometry(.72,.72,.72),0,.36);a(new THREE.BoxGeometry(.4,.28,.4),0,.88)}
+  if(k==='cyl'){for(let i=0;i<3;i++)a(new THREE.CylinderGeometry(.46,.46,.25,24),0,.14+i*.32)}
+  if(k==='rack'){for(let i=0;i<4;i++)a(new THREE.BoxGeometry(.85,.2,.6),0,.11+i*.27)}
+  if(k==='fac'){a(new THREE.BoxGeometry(1.25,.5,.75),0,.25);for(let i=0;i<3;i++){const p=a(new THREE.CylinderGeometry(.01,.24,.32,4),-.4+i*.4,.64);p.rotation.y=Math.PI/4}a(new THREE.CylinderGeometry(.07,.1,1.05,10),.52,.7,-.2)}
+  if(k==='sky'){a(new THREE.BoxGeometry(.34,.75,.4),-.42,.38);a(new THREE.BoxGeometry(.36,1.25,.42),0,.63);a(new THREE.BoxGeometry(.32,.55,.4),.42,.28);a(new THREE.CylinderGeometry(.015,.04,.4,8),0,1.42)}
+  if(k==='gate'){a(new THREE.BoxGeometry(.16,1.1,.3),-.45,.55);a(new THREE.BoxGeometry(.16,1.1,.3),.45,.55);a(new THREE.BoxGeometry(1.2,.17,.34),0,1.14)}
+  return g};
+ const tg=slab(TW,TD,.42,.32),eg=new THREE.EdgesGeometry(slab(TW,TD,.42,.32),35);
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ N.forEach(n=>{const l=L[n.l],g=new THREE.Group();g.position.set(...n.p);if(n.l===7)plat(5.2,4,l.c,n.p[0],n.p[1],n.p[2]);
+  const m=mat(l.c,{transparent:true}),fm=mat(l.c,{transparent:true}),b=new THREE.Mesh(tg,m);b.castShadow=b.receiveShadow=true;b.position.y=.08;
+  const e=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:l.c,transparent:true}));e.position.y=.08;
+  n.tx=[label(n.n,'#0e2027',860,580,98),label(n.n,'#ffffff',860,580,98)];
+  const t=flat(TW,TD,n.tx[0]);t.rotation.x=-Math.PI/2;t.position.y=.585;t.renderOrder=1;
+  const f=fig(l.k,fm);f.position.set(TW/2-.85,.56,-TD/2+.72);
+  f.traverse(q=>q.renderOrder=2);const h=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,8,40),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,depthWrite:false}));h.rotation.x=Math.PI/2;h.position.set(TW/2-.85,.72,-TD/2+.72);
+  g.add(b,e,t,f,h);sc.add(g);b.userData.n=n;pick.push(b);
+  Object.assign(n,{g,m,fm,ed:e,t,f,h,jit:[(rnd()-.5)*.34,(rnd()-.5)*.55,(rnd()-.5)*.5],c:{o:0,r:1,y:-1,h:0},col:col('#bbb')})});
+ // links
+ const links=[],seen={};
+ const curve=(a,b)=>{const p=new THREE.Vector3(a.p[0],a.p[1]+.9,a.p[2]),q=new THREE.Vector3(b.p[0],b.p[1]+.9,b.p[2]),d=p.distanceTo(q),m=p.clone().add(q).multiplyScalar(.5);m.y=Math.max(p.y,q.y)+.7+d*.12;return new THREE.QuadraticBezierCurve3(p,m,q)};
+ N.forEach(a=>a.k.forEach(k=>{const b=byId[k],id=[a.id,k].sort().join();if(!b||seen[id])return;seen[id]=1;const c=curve(a,b),m=new THREE.MeshBasicMaterial({color:'#999',transparent:true,opacity:0,depthWrite:false}),t=new THREE.Mesh(new THREE.TubeGeometry(c,26,.045,5),m);sc.add(t);links.push({a,b,c,m,t,o:0,ph:rnd()})}));
+ const pk=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshBasicMaterial(),links.length*3);pk.frustumCulled=false;links.forEach((l,i)=>{for(let j=0;j<3;j++)pk.setColorAt(i*3+j,col(L[l.a.l].c))});sc.add(pk);
+ const rider=new THREE.Mesh(new THREE.SphereGeometry(.42,24,18),new THREE.MeshBasicMaterial({color:'#ff4a3d'}));rider.visible=false;sc.add(rider);
+ // spine rail
+ const sp=new THREE.CatmullRomCurve3(L[7].ns.map(n=>new THREE.Vector3(n.p[0]+2.9,n.p[1]-.5,n.p[2])));sc.add(new THREE.Mesh(new THREE.TubeGeometry(sp,40,.13,8),mat(L[7].c)));
+ // competitors
+ plat(36,8,'#0d3f4f',CX,CY,CZ,['Rivals and partners','Public evidence, six capabilities']);
+ const segs=[];C.forEach((c,i)=>{const x=CX+(i-3)*5,g=slab(4,2.2,1.0,.25);CAP.forEach((k,j)=>{const m=mat('#fff',{transparent:true}),b=new THREE.Mesh(g,m);b.position.set(x,CY+.1+j*1.25,CZ-.8);b.castShadow=true;sc.add(b);const T1=[label(k,'#0e2027',800,200,64,'mid'),label(k,'#ffffff',800,200,64,'mid')],t=flat(3.9,.98,T1[0]);t.position.set(x,CY+.64+j*1.25,CZ+.41);t.renderOrder=3;sc.add(t);const ee=new THREE.LineSegments(new THREE.EdgesGeometry(g,35),new THREE.LineBasicMaterial({color:'#0d3f4f',transparent:true,opacity:.5}));ee.position.copy(b.position);sc.add(ee);segs.push({c,j,m,b,t,T1,o:0})});
+  const nb=new THREE.Mesh(slab(4.4,1.9,.3,.25),mat(c.me?'#c8432b':'#0d3f4f'));nb.position.set(x,CY+.06,CZ+2.3);sc.add(nb);const nt=flat(4.4,1.9,label(c.n,'#fff',880,380,108,'mid'));nt.rotation.x=-Math.PI/2;nt.position.set(x,CY+.44,CZ+2.3);sc.add(nt)});
+ // culture ring
+ {const m=new THREE.Mesh(new THREE.CylinderGeometry(10.6,10.6,1.2,72),mat('#fff'));m.position.set(UX,UY-.66,UZ);m.receiveShadow=true;sc.add(m);themed.push([m.material,'#1f6b4a']);
+ const r=new THREE.Mesh(new THREE.TorusGeometry(6.9,.12,10,90),mat('#1f6b4a'));r.rotation.x=Math.PI/2;r.position.set(UX,UY+.15,UZ);sc.add(r);
+ const big=fig('person',mat('#0d3f4f'));big.scale.setScalar(2.5);big.position.set(UX-1.1,UY,UZ);const ag=fig('ico',mat('#c8432b'));ag.scale.setScalar(1.7);ag.position.set(UX+1.5,UY+.2,UZ+.2);sc.add(big,ag);
+ HAB.forEach((h,i)=>{const a=i/6*Math.PI*2+Math.PI/6,x=UX+Math.sin(a)*6.9,z=UZ-Math.cos(a)*6.6,b=new THREE.Mesh(tg,mat('#1f6b4a'));b.position.set(x,UY+.1,z);b.castShadow=true;const t=flat(TW,TD,label(h[0],'#fff',860,580,108,'mid'));t.rotation.x=-Math.PI/2;t.position.set(x,UY+.61,z);sc.add(b,t)});
+ sc.userData.ag=ag;sc.userData.orb=[0,1,2].map(i=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshBasicMaterial({color:'#ff4a3d'}));sc.add(b);return b})}
+ // roadmap arches
+ plat(30,9,'#3a4fa3',RX,RY,RZ,['Roadmap','Proposed transition architectures']);
+ const gates=ROAD.map((r,i)=>{const x=RX+(i-1.5)*7.2,h=3+i*1.05,m=mat(r.c,{transparent:true}),g=new THREE.Group(),A=(w,hh,d,X,Y)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m);q.position.set(X,Y,0);q.castShadow=true;g.add(q)};A(.6,h,1.6,-2.6,h/2);A(.6,h,1.6,2.6,h/2);A(5.8,1.7,1.6,0,h+.85);const t=flat(5.6,1.6,label(r.t+' '+r.y.replace('Dec ',''),'#fff',900,257,104,'mid'));t.position.set(0,h+.85,.83);g.add(t);g.position.set(x,RY+.05,RZ);sc.add(g);return{m,g}});
+ const paint=()=>{const d=isDark(),bg=d?'#07171c':'#ffffff';themed.forEach(([m,c])=>m.color.copy(mix(c,bg,d?.82:.84)));sc.fog=new THREE.Fog(bg,190,420);hemi.intensity=d?1.7:2.3;R.shadowMap.needsUpdate=true};
+ paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cm.aspect=w/h;const p=$('#panel').getBoundingClientRect();if(wide())cm.setViewOffset(w,h,(w-p.left)/2-90,26,w,h);else cm.setViewOffset(w,h,0,(h-p.top)/2-28,w,h);cm.updateProjectionMatrix()};
+ size();addEventListener('resize',size);
+ const M=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0),P=new THREE.Vector3(),grey=col('#bcc6c8'),white=col('#fff');
+ let still=0;
+ function frame(t,dt){
+  const k=reduce?1:1-Math.exp(-dt*5);let moved=0;
+  const foc=thread?new Set(T[thread-1].s.map(s=>s[0])):null;
+  N.forEach(n=>{const s=n.s[stage],c=n.c,lc=L[n.l].c,on=!foc||foc.has(n.id),hi=sel===n||(foc&&T[thread-1].s[step][0]===n.id);
+   const O=s===0?.1:1,Rr=s===1?1:s===2?.25:0,Y=(s===1?-.05:s===4?.22:0)+(hi?.45:0);
+   const d=Math.abs(c.r-Rr)+Math.abs(c.y-Y)+Math.abs(c.o-O);if(d>.004)moved=1;
+   c.o+=(O-c.o)*k;c.r+=(Rr-c.r)*k;c.y+=(Y-c.y)*k;c.h+=((s===4?.9:0)-c.h)*k;
+   const target=s<2?grey:s===2?n.pale||(n.pale=mix(lc,'#fff',.68)):n.full||(n.full=col(lc));n.col.lerp(target,k);
+   n.m.color.copy(n.col);const dim=on?1:.22;n.m.opacity=c.o*dim;n.fm.color.copy(s===0?white:n.full||(n.full=col(lc)));if(s===1)n.fm.color.copy(grey).multiplyScalar(.8);if(s>=3)n.fm.color.copy(white);
+   n.fm.opacity=(s===0?.25:1)*dim;n.ed.material.opacity=(s===0?1:0)*dim;n.h.visible=c.h>.03;n.h.material.opacity=c.h*dim;n.t.material.opacity=dim*(s===0?.8:1);
+   const inkI=s>=3||(s===0&&n.dk)?1:0;if(n.t.material.map!==n.tx[inkI]){n.t.material.map=n.tx[inkI];n.t.material.needsUpdate=true}
+   n.g.position.set(n.p[0]+n.jit[1]*c.r,n.p[1]+c.y,n.p[2]+n.jit[2]*c.r);n.g.rotation.y=n.jit[0]*c.r;
+   if(s===4&&!reduce){n.f.rotation.y=Math.sin(t*.7+n.p[0])*.5;n.f.position.y=.62+Math.sin(t*1.6+n.p[0])*.06}else{n.f.rotation.y=0;n.f.position.y=.56}});
+  const dk=isDarkC;N.forEach(n=>n.dk=dk);
+  links.forEach((l,i)=>{const s=Math.min(l.a.s[stage],l.b.s[stage]);let o=s===0?0:s===1?.3:s===2?.3:.36;if(sel)o=(l.a===sel||l.b===sel)&&o?1:o*.12;if(foc)o*=.12;
+   l.o+=(o-l.o)*k;l.m.opacity=l.o;l.t.visible=l.o>.01;l.m.color.lerp(s<2?grey:L[l.a.l].co||(L[l.a.l].co=col(L[l.a.l].c)),k);
+   for(let j=0;j<3;j++){const vis=l.o>.25&&(s>=3||j===0)&&s>0&&!reduce;if(vis){const sp=s===1?.05:s===2?.14:s===3?.2:.3;l.c.getPoint((t*sp+l.ph+j/3)%1,P);M.makeTranslation(P.x,P.y,P.z);pk.setMatrixAt(i*3+j,M)}else pk.setMatrixAt(i*3+j,Z)}});
+  pk.instanceMatrix.needsUpdate=true;
+  segs.forEach(q=>{const v=(q.c.sv?q.c.sv[stage]:q.c.v)[q.j];q.o+=((v===2?1:v===1?.95:.12)-q.o)*k;q.m.opacity=q.o;q.m.color.lerp(v===2?col(q.c.me?'#c8432b':'#0d3f4f'):v===1?col('#bcd9dc'):white,k);const mp=q.T1[v===2||(v===0&&dk)?1:0];if(q.t.material.map!==mp)q.t.material.map=mp});
+  gates.forEach((g,i)=>{const o=i<=stage?1:.32;g.m.opacity+=(o-g.m.opacity)*k});
+  if(!reduce){sc.userData.ag.rotation.y=t*.6}sc.userData.orb.forEach((b,i)=>{const a=(reduce?0:t*.4)+i*2.094;b.position.set(UX+Math.sin(a)*6.9,UY+1.05,UZ-Math.cos(a)*6.9)});
+  if(moved)still=0;else still++;if(still<3)R.shadowMap.needsUpdate=true;
+  // rider
+  if(thread){const s=T[thread-1].s,b=byId[s[step][0]],a=byId[s[Math.max(0,step-1)][0]],u=reduce?1:Math.min(1,(performance.now()-rt)/2300),e=u*u*(3-2*u);rider.visible=true;if(a===b){P.set(b.p[0],b.p[1]+1.9,b.p[2])}else{curve(a,b).getPoint(e,P);P.y+=e*1.0}rider.position.copy(P);rider.scale.setScalar(1+Math.sin(t*4)*.09)}else rider.visible=false;
+  const sp2=Math.sin(cam.ph)*cam.r;cm.position.set(cam.x+Math.sin(cam.th+drift)*sp2,cam.y+Math.cos(cam.ph)*cam.r,cam.z+Math.cos(cam.th+drift)*sp2);cm.lookAt(cam.x,cam.y,cam.z);
+  R.render(sc,cm)}
+ let isDarkC=isDark();new MutationObserver(()=>isDarkC=isDark()).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>isDarkC=isDark());
+ const ray=new THREE.Raycaster();
+ const hit=(x,y)=>{ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cm);const h=ray.intersectObjects(pick)[0];return h&&h.object.userData.n};
+ return{frame,hit}
+}
+let rt=0;
+/* ---------- behaviour ---------- */
+function fly(v,ms=2300){from={...cam,th:cam.th+drift};drift=0;to=v;let d=(to.th-from.th)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;to={...to,th:from.th+d};tw=0;twd=reduce?1:ms}
+function setStage(i){stage=i;$('#stages').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const e=$('#nst');if(e&&sel)e.textContent=WORD[sel.s[i]]}
+const show=h=>{$('#panel').innerHTML=h;$('#panel').scrollTop=0};
+function mark(){$('#rail').querySelectorAll('button').forEach((b,i)=>{const on=i===cur&&!thread;b.setAttribute('aria-current',on);if(on&&!wide()){const r=$('#rail');r.scrollTo({left:b.offsetLeft-r.offsetLeft-20,behavior:'smooth'})}})}
+const hash=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
+function go(i,auto){cur=(i+S.length)%S.length;const s=S[cur];sel=null;thread=null;show(stopHTML(s));mark();fly(s.v(),auto?3200:2200);if(s.stage!=null)setStage(s.stage);else if(auto)setStage(0);hash(s.id);t0=performance.now();dur=s.morph?17000:13000}
+function pickNode(n){stop();thread=null;sel=n;cur=S.findIndex(s=>s.layer===n.l);mark();show(nodeHTML(n));fly(V(n.p[0],n.p[1]+.8,n.p[2],-.25,.86,wide()?21:24),1700)}
+function ride(i,j=0){thread=i+1;step=j;sel=null;rt=performance.now();mark();const t=T[i],n=byId[t.s[j][0]];show(threadHTML(t,j));const c=$('#panel [aria-current=true]');if(c&&j)$('#panel').scrollTop=c.offsetTop-90;fly(V(n.p[0],n.p[1]+1,n.p[2],-.3+(j%2)*.5,.88,wide()?24:28),2500);if(j===0)setStage(3);t0=performance.now();dur=6500}
+function setPlay(b){playing=b;$('#play').textContent=b?'Pause':'Start the flight';if(!b)$('#bar').style.width=0}
+const stop=()=>setPlay(false);
+function nxt(d){if(thread){const s=T[thread-1].s;const j=step+d;if(j>=0&&j<s.length)return ride(thread-1,j);if(playing){stop();return}go(0)}else go(cur+d,playing)}
+$('#rail').innerHTML=S.map((s,i)=>`<button data-i="${i}" style="--c:${s.c}"><i></i><span>${esc(s.n)}<small>${esc(s.sub)}</small></span></button>`).join('');
+$('#stages').innerHTML=STG.map((s,i)=>`<button data-s="${i}">${s[0]}<small>${s[1]}</small></button>`).join('');
+$('#rail').onclick=e=>{const b=e.target.closest('button');if(b){stop();go(+b.dataset.i)}};
+$('#stages').onclick=e=>{const b=e.target.closest('button');if(b){stop();setStage(+b.dataset.s)}};
+$('#panel').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.node)pickNode(byId[d.node]);else if(d.stop){stop();go(S.findIndex(s=>s.id===d.stop))}else if(d.thread!=null){setPlay(!reduce);ride(+d.thread)}else if(d.step!=null){stop();ride(thread-1,+d.step)}};
+$('#prev').onclick=()=>nxt(-1);$('#next').onclick=()=>nxt(1);
+$('#play').onclick=()=>{if(playing)return stop();setPlay(true);if(thread)ride(thread-1,step);else go(cur===S.length-1?0:cur===0&&!sel?1:cur,true)};
+// search
+const hits=$('#hits');
+$('#find').oninput=e=>{const q=e.target.value.trim().toLowerCase();const r=q?N.filter(n=>(n.n+' '+n.a+' '+n.z).toLowerCase().includes(q)).sort((a,b)=>b.n.toLowerCase().includes(q)-a.n.toLowerCase().includes(q)).slice(0,8):[];hits.hidden=!q;hits.innerHTML=r.map(n=>`<button data-node="${n.id}">${esc(n.n)}<small>${esc(L[n.l].n)}</small></button>`).join('')||'<p style="padding:8px 12px">Nothing matches. Try ERP, batch or Dubai.</p>'};
+$('#find').onkeydown=e=>{if(e.key==='Enter')hits.querySelector('button')?.click();if(e.key==='Escape')hits.hidden=true};
+hits.onclick=e=>{const b=e.target.closest('button');if(b){hits.hidden=true;$('#find').value='';pickNode(byId[b.dataset.node])}};
+// camera input
+const ptr=new Map();let moved=0,pinch=0;
+const free=()=>{if(playing)stop();if(tw<1)tw=1;cam.th+=drift;drift=0};
+canvas.onpointerdown=e=>{hits.hidden=true;document.activeElement?.blur?.();canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0};
+canvas.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){if(G&&e.pointerType==='mouse')canvas.style.cursor=G.hit(e.clientX,e.clientY)?'pointer':'';return}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved<6&&ptr.size===1)return;free();
+ if(ptr.size===2){ptr.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.r=Math.min(190,Math.max(6,cam.r*pinch/d));pinch=d;pan(-dx/2,-dy/2);return}
+ if(e.buttons===2||e.shiftKey)pan(-dx,-dy);else{cam.th-=dx*.005;cam.ph=Math.min(1.5,Math.max(.12,cam.ph-dy*.005))}
+ ptr.set(e.pointerId,[e.clientX,e.clientY])};
+function pan(x,y){const k=cam.r*.0011;cam.x+=Math.cos(cam.th)*x*k+Math.sin(cam.th)*y*k;cam.z+=-Math.sin(cam.th)*x*k+Math.cos(cam.th)*y*k}
+const up=e=>{const was=ptr.delete(e.pointerId);if(was&&moved<6&&e.type==='pointerup'&&G){const n=G.hit(e.clientX,e.clientY);if(n)pickNode(n)}};
+canvas.onpointerup=up;canvas.onpointercancel=up;canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener('wheel',e=>{e.preventDefault();free();cam.r=Math.min(190,Math.max(6,cam.r*Math.exp(e.deltaY*.0011)))},{passive:false});
+const keys={};
+addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(!$('#brief').hidden){if(e.key==='Escape')closeBrief();return}
+ const k=e.key.toLowerCase();if('wasdqe'.includes(k)&&k.length===1){keys[k]=1;free()}else if(e.key==='ArrowRight')nxt(1);else if(e.key==='ArrowLeft')nxt(-1);else if('1234'.includes(k)&&k.length===1){stop();setStage(k-1)}else if(e.key==='Escape'){stop();go(0)}});
+addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
+
+/* ---------- briefing ---------- */
+const dot=v=>`<span class="dot ${v===2?'f':v===1?'h':'n'}" role="img" aria-label="${['not evidenced','partial or planned','evidenced'][v]}"></span>`;
+$('#brief').innerHTML=`
+<div class="top"><button class="pill" data-close style="color:var(--ink)">‹ Back to the fly-through</button><h2>Workday’s gaps in the Gulf are local, not architectural</h2><p><span>It has one core for HR and finance, open data and a register for agents from any vendor. Payroll is partner-led and regional hosting is pending. An honest design handles both, starts beside the current ERP and earns the rest.</span></p><p style="margin-top:16px;font-size:15px"><span>Personal, independent view from public sources, dated 24 December 2026. Not produced or endorsed by Workday. The customer is invented, and the proposals, dates and targets are mine.</span></p></div>
+<section><h2>Where Workday stands</h2><div class="figs"><div><b>$2.53bn</b>subscription revenue in the third quarter of fiscal 2027, up 12.8%</div><div><b>~$150m</b>new annual contract value from AI products, over three times a year earlier</div><div><b>2,200</b>core customers with at least one AI product</div><div><b>+15%</b>international revenue growth, to $701m</div></div></section>
+<section class="wash"><h2>Vision and goal for the customer</h2><p class="big"><span>${esc(VISION)}</span></p><p><span>${esc(GOAL)}</span></p><div class="g2">${BETS.map(b=>`<div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div>`).join('')}</div></section>
+<section><h2>What a Gulf buyer can verify</h2><p><span>Full circle: public evidence. Half: partial, partner-led or planned. Empty: nothing public found in this research, which is not proof of absence.</span></p><div class="scroll" tabindex="0"><table class="cap" style="min-width:760px"><thead><tr><th>Company</th>${CAP.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${C.map(c=>`<tr><td><b>${esc(c.n)}</b><br>${esc(c.me?'Today':c.f)}</td>${c.v.map(v=>`<td>${dot(v)}</td>`).join('')}</tr>`).join('')}<tr><td><b>Workday</b><br>What 2030 would need</td>${CAP.map(()=>`<td>${dot(2)}</td>`).join('')}</tr></tbody></table></div><div class="g2" style="margin-top:30px">${C.slice(0,6).map(c=>`<div><h3>${esc(c.n)}</h3><p>${esc(c.adv)}</p><p style="margin-top:8px"><b>Approach:</b> ${esc(c.ans)}</p></div>`).join('')}</div></section>
+<section class="wash"><h2>Gap analysis by TOGAF domain</h2><table class="stack"><thead><tr><th>Domain</th><th>Baseline today</th><th>Target 2030</th><th>Likely owner</th></tr></thead><tbody>${L.map(l=>`<tr><td><b>${esc(l.n)}</b><br>${esc(l.ph)}</td><td data-l="Baseline today">${esc(l.a)}</td><td data-l="Target 2030">${esc(l.z)}</td><td data-l="Likely owner">${esc(l.own)}</td></tr>`).join('')}</tbody></table></section>
+<section><h2>Architecture principles</h2><div class="g2">${PRIN.map(b=>`<div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div>`).join('')}</div></section>
+<section class="wash"><h2>Roadmap through three transition states</h2><div class="road">${ROAD.map(r=>`<div style="background:${r.c}"><h3>${r.t}, ${r.y}</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin-top:12px"><b>${esc(r.x)}</b></p></div>`).join('')}</div></section>
+<section><h2>How success would be measured</h2><p><span>Proposed targets. Baselines need real customer data.</span></p><table class="stack"><thead><tr><th>Measure</th><th>Baseline</th><th>2030 target</th></tr></thead><tbody>${KPI.map(k=>`<tr><td><b>${esc(k[0])}</b></td><td data-l="Baseline">${esc(k[1])}</td><td data-l="2030 target">${esc(k[2])}</td></tr>`).join('')}</tbody></table></section>
+<section class="wash"><h2>AI mindset and culture</h2><div class="g2">${HAB.map(b=>`<div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div>`).join('')}</div><h3 style="margin-top:32px">How roles change</h3><ul style="padding-left:20px">${ROLES.map(r=>`<li><b>${esc(r[0])}.</b> ${esc(r[1])}.</li>`).join('')}</ul></section>
+<section><h2>How I would spend the first 100 days</h2><div class="g2">${D100.map(b=>`<div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div>`).join('')}</div></section>
+<section class="wash"><h2>Hard questions a CIO will ask</h2><div class="g2">${RISK.map(b=>`<div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div>`).join('')}</div></section>
+<section><h2>Questions I would ask Workday</h2><ol>${ASK.map(a=>`<li>${esc(a)}</li>`).join('')}</ol></section>
+<section class="wash" id="src"><h2>Sources</h2><ul style="padding-left:20px">${SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('')}</ul></section>`;
+function openBrief(){stop();$('#brief').hidden=false;$('#app').inert=true;$('#brief').scrollTop=0;$('#brief [data-close]').focus();hash('briefing')}
+function closeBrief(){$('#brief').hidden=true;$('#app').inert=false;hash(S[cur].id);$('#toBrief').focus()}
+$('#toBrief').onclick=openBrief;$('#brief').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeBrief()});
+
+/* ---------- start ---------- */
+let last=performance.now(),clock=0;
+function tick(now){
+ requestAnimationFrame(tick);
+ if(!$('#brief').hidden||document.hidden){last=now;return}
+ const dt=Math.min(.06,(now-last)/1000);last=now;clock+=dt;
+ if(tw<1&&to){tw=Math.min(1,tw+dt*1000/twd);const e=tw<.5?4*tw**3:1-(2-2*tw)**3/2,far=Math.hypot(to.x-from.x,to.y-from.y,to.z-from.z);for(const k of['x','y','z','th','ph','r'])cam[k]=from[k]+(to[k]-from[k])*e;cam.r+=Math.sin(Math.PI*e)*Math.min(18,far*.28)}
+ else if(playing&&!reduce)drift+=dt*.018;
+ const f=dt*cam.r*.55,s=Math.sin(cam.th),c=Math.cos(cam.th);
+ if(keys.w){cam.x-=s*f;cam.z-=c*f}if(keys.s){cam.x+=s*f;cam.z+=c*f}if(keys.a){cam.x-=c*f;cam.z+=s*f}if(keys.d){cam.x+=c*f;cam.z-=s*f}if(keys.q)cam.y-=f*.6;if(keys.e)cam.y+=f*.6;
+ if(playing){const p=(now-t0)/dur;$('#bar').style.width=Math.min(100,p*100)+'%';if(!thread&&S[cur].morph){const g=p<.42?0:p<.58?1:p<.74?2:3;if(g!==stage)setStage(g)}if(p>=1){if(thread&&step===T[thread-1].s.length-1)stop();else if(!thread&&cur===S.length-1)stop();else nxt(1)}}
+ G.frame(clock,dt)}
+function route(){const h=location.hash.slice(1);if(h==='briefing')return openBrief();const i=S.findIndex(s=>s.id===h);if(i>=0){if(!$('#brief').hidden)closeBrief();go(i)}}
+setStage(0);show(stopHTML(S[0]));mark();
+(async()=>{try{await Promise.race([Promise.all([document.fonts.load('700 40px "Albert Sans"'),document.fonts.load('500 40px "Albert Sans"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{G=build();$('#wait').remove();fly(S[0].v(),3200);last=performance.now();requestAnimationFrame(tick)}
+ catch(e){console.error(e);$('#wait').remove();$('#brief').hidden=false;$('#app').inert=true;$('#brief [data-close]').outerHTML='<p>This device could not draw the 3D view, so here is the full briefing.</p>'}
+ if(location.hash)route()})();
+addEventListener('hashchange',route);
+}
+</script></body></html>
